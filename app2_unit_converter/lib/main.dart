@@ -14,10 +14,13 @@ class SmartCalculatorApp extends StatelessWidget {
       title: 'Smart Unit & CGPA Calculator',
       theme: ThemeData(
         useMaterial3: true,
+
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2563EB),
+          seedColor: const Color(0xFF16B8A6),
+          brightness: Brightness.light,
         ),
-        scaffoldBackgroundColor: const Color(0xFFF5F7FB),
+
+        scaffoldBackgroundColor: const Color(0xFFF4F6FA),
       ),
       home: const CalculatorHomePage(),
     );
@@ -38,8 +41,12 @@ class CalculatorHomePage extends StatelessWidget {
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
           centerTitle: false,
-          backgroundColor: Colors.white,
+          backgroundColor: const Color(0xFF14233B),
+          foregroundColor: Colors.white,
           bottom: const TabBar(
+            indicatorColor: Color(0xFF16B8A6),
+            labelColor: Color(0xFF16B8A6),
+            unselectedLabelColor: Colors.white70,
             tabs: [
               Tab(
                 icon: Icon(Icons.swap_horiz),
