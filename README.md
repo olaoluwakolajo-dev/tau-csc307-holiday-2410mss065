@@ -1,254 +1,211 @@
 
+# TAU-CSC 307 — Mobile App Development Holiday Practical
 
-\# TAU-CSC 307 — Holiday Practical Assignment
+## Student Information
 
+- **Full Name:** Kolajo Matthan Olaoluwa
+- **Matriculation Number:** 24/10MSS065
+- **Department:** Software Engineering
+- **Course:** TAU-CSC 307
+- **Flutter Version:** 3.50.4
+- **Dart Version:** 3.14.4
 
+## Selected Applications
 
-\## Student Information
+As a Software Engineering student, this repository contains my two selected applications:
 
+1. App 2 — Smart Unit & CGPA Calculator
+2. App 4 — Offline Notes & Task Manager
 
+---
 
-\- \*\*Full Name:\*\* Kolajo Matthan Olaoluwa
+# APP 2 — Smart Unit & CGPA Calculator
 
-\- \*\*Matriculation Number:\*\* 24/10MSS065
+## Description
 
-\- \*\*Department:\*\* Software Engineering
+A student utility application developed with Flutter to perform unit conversions and calculate academic GPA.
 
-\- \*\*Course:\*\* TAU-CSC 307 — Mobile App Development with Flutter
+### Features
 
-\- \*\*Flutter Version:\*\* 3.50.4
+**Unit Converter**
+- Temperature conversion: Celsius and Fahrenheit.
+- Length conversion: metres, centimetres and feet.
+- Weight conversion: kilograms, grams and pounds.
+- Unit swapping.
+- Input validation and error handling.
+- Clear conversion results.
 
-\- \*\*Dart Version:\*\* 3.14.4
+**CGPA Calculator**
+- Add courses using course codes or titles.
+- Enter course credit units.
+- Select grades from A to F.
+- Automatically calculate GPA.
+- Display total courses, credit units and quality points.
+- Remove individual courses.
+- Validate course entries.
 
+### Grading System
 
-
-\## Selected Applications
-
-
-
-As a Software Engineering student, I am developing the following two applications as required by the assignment:
-
-
-
-1\. App 2 — Smart Unit \& CGPA Calculator
-
-2\. App 4 — Offline Notes \& Task Manager
-
-
-
-\---
-
-
-
-\# App 2 — Smart Unit \& CGPA Calculator
-
-
-
-\## Description
-
-
-
-A Flutter-based student utility application that provides unit conversion tools and an interactive CGPA calculator.
-
-
-
-\## Features
-
-
-
-\### Unit Converter
-
-
-
-\- Temperature conversion between Celsius and Fahrenheit.
-
-\- Length conversion between metres, centimetres and feet.
-
-\- Weight conversion between kilograms, grams and pounds.
-
-\- Unit swapping.
-
-\- Input validation and error handling.
-
-\- Instant conversion results.
-
-
-
-\### CGPA Calculator
-
-
-
-\- Add courses using course codes or titles.
-
-\- Enter course credit units.
-
-\- Select grades from A to F.
-
-\- Automatically calculate GPA.
-
-\- Display total courses, credit units and quality points.
-
-\- Remove courses.
-
-\- Validate course entries.
-
-
-
-\### Grading Scale
-
-
-
-The current implementation uses a five-point grading scale:
-
-
+The implemented five-point grading scale is:
 
 | Grade | Grade Point |
-
 |---|---:|
-
 | A | 5 |
-
 | B | 4 |
-
 | C | 3 |
-
 | D | 2 |
-
 | E | 1 |
-
 | F | 0 |
 
+*The grading scale should be interpreted according to the university's applicable academic regulations.*
 
+### Technologies
 
-\*This scale should be confirmed against the university's official grading regulations.\*
+- Flutter and Dart
+- Material UI
+- StatefulWidget
+- TextEditingController
+- TabBar and DropdownButtonFormField
+- Git and GitHub
 
+### Screenshots
 
+**Unit Converter**
 
-\## Technologies Used
+![Unit Converter](app2_unit_converter/screenshots/unit%20converter.png)
 
+**CGPA Calculator**
 
+![CGPA Calculator](app2_unit_converter/screenshots/cgpa%20calculator.png)
 
-\- Flutter
-
-\- Dart
-
-\- Material UI
-
-\- Android Studio
-
-\- Git and GitHub
-
-
-
-\## Screenshots
-
-
-
-\### Unit Converter
-
-
-
-!\[Unit Converter](app2\_unit\_converter/screenshots/unit%20converter.png)
-
-
-
-\### CGPA Calculator
-
-
-
-!\[CGPA Calculator](app2\_unit\_converter/screenshots/cgpa%20calculator.png)
-
-
-
-\## How to Run
-
-
-
-1\. Clone or download this repository.
-
-2\. Open the project folder.
-
-3\. Navigate to the App 2 directory:
-
-
+### Run App 2
 
 ```bash
-
-cd app2\_unit\_converter
-
-```
-
-
-
-4\. Install dependencies:
-
-
-
-```bash
-
+cd app2_unit_converter
 flutter pub get
-
-```
-
-
-
-5\. Run the application:
-
-
-
-```bash
-
 flutter run
-
 ```
 
-
-
-\## Testing
-
-
-
-Run automated tests:
-
-
+### Test App 2
 
 ```bash
-
 flutter test
-
+flutter analyze
 ```
 
+**Automated tests:** 6 passed.
 
+---
 
-Check code quality:
+# APP 4 — Offline Notes & Task Manager
 
+## Description
 
+A Flutter-based offline notes and task management application that allows users to create, organize, search, edit and manage personal notes and tasks.
+
+### Features
+
+**Note and Task Management**
+- Create notes and tasks.
+- View saved entries.
+- Edit existing entries.
+- Delete entries.
+- Pin and unpin important entries.
+- Mark tasks as completed or incomplete.
+- Record creation and update timestamps.
+
+**Search and Filtering**
+- Real-time search by title.
+- Real-time search by note content.
+- Filter entries by All, Notes and Tasks.
+- Display pinned entries before other entries.
+
+**Local Data Persistence**
+- Store notes locally using shared_preferences.
+- Convert note data to JSON using toJson().
+- Restore stored notes using fromJson().
+- Preserve notes after application restarts.
+
+### Technologies
+
+- Flutter and Dart
+- Material UI
+- shared_preferences
+- JSON serialization
+- StatefulWidget
+- Navigator
+- Future and async/await
+- Git and GitHub
+
+### Screenshots
+
+**Notes Dashboard**
+
+![Notes Dashboard](app4_notes_app/screenshots/notes_dashboard.png)
+
+**Note Editor**
+
+![Note Editor](app4_notes_app/screenshots/note_editor.png)
+
+### Run App 4
 
 ```bash
-
-flutter analyze
-
+cd app4_notes_app
+flutter pub get
+flutter run
 ```
 
+### Test App 4
 
+```bash
+flutter test
+flutter analyze
+```
 
-\*\*Current test status:\*\* All 6 tests passed.
+**Automated tests:** 17 passed.
 
+---
 
+# Repository Structure
 
-\---
+```text
+tau-csc307-holiday-24.10mss065/
+│
+├── README.md
+│
+├── app2_unit_converter/
+│   ├── lib/
+│   ├── test/
+│   ├── screenshots/
+│   ├── android/
+│   ├── pubspec.yaml
+│   └── .gitignore
+│
+└── app4_notes_app/
+    ├── lib/
+    │   ├── models/
+    │   ├── screens/
+    │   ├── services/
+    │   └── main.dart
+    ├── test/
+    ├── screenshots/
+    ├── android/
+    ├── pubspec.yaml
+    └── .gitignore
+```
 
+## Version Control
 
+The project uses Git for version control and GitHub for public repository hosting.
 
-\# App 4 — Offline Notes \& Task Manager
+Development was recorded through meaningful incremental commits covering project setup, feature implementation, UI improvements, automated testing and documentation.
 
+## GitHub Repository
 
+https://github.com/olaoluwakolajo-dev/tau-csc307-holiday-24.10mss065
 
-\*\*Status:\*\* To be developed.
+---
 
+**Course:** TAU-CSC 307 — Mobile App Development with Flutter
 
-
-This application will provide offline note and task management with CRUD operations, real-time search and local data persistence.
-
-
-
+**Academic Submission:** Holiday Practical Assignment
