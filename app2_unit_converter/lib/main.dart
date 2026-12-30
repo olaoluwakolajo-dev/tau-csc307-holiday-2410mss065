@@ -54,13 +54,8 @@ class CalculatorHomePage extends StatelessWidget {
         ),
         body: const TabBarView(
           children: [
-            FeaturePlaceholder(
-              title: 'Unit Converter',
-              description:
-              'Convert temperature, length and weight '
-                  'quickly and easily.',
-              icon: Icons.swap_horiz,
-            ),
+            TemperatureConverter(),
+
             FeaturePlaceholder(
               title: 'CGPA Calculator',
               description:
@@ -123,3 +118,224 @@ class FeaturePlaceholder extends StatelessWidget {
     );
   }
 }
+
+class TemperatureConverter extends StatefulWidget {
+  const TemperatureConverter({super.key});
+
+  @override
+  State<TemperatureConverter> createState() =>
+      _TemperatureConverterState();
+}
+
+class _TemperatureConverterState
+    extends State<TemperatureConverter> {
+  final TextEditingController _controller =
+  TextEditingController();
+
+  String _fromUnit = 'Celsius';
+  String _toUnit = 'Fahrenheit';
+
+  double? _result;
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _convertTemperature() {
+    final input = double.tryParse(_controller.text.trim());
+
+    if (input == null) {
+      setState(() {
+        _error = 'Please enter a valid number.';
+        _result = null;
+      });
+      return;
+    }
+
+    // First convert the input to Celsius.
+    double celsius;
+
+    if (_fromUnit == 'Celsius') {
+      celsius = input;
+    } else {
+      celsius = (input - 32) * 5 / 9;
+    }
+
+    // Prevent temperatures below absolute zero.
+    if (celsius < -273.15) {
+      setState(() {
+        _error = 'Temperature cannot be below absolute zero.';
+        _result = null;
+      });
+      return;
+    }
+
+    // Convert Celsius to the selected output unit.
+    final converted = _toUnit == 'Celsius'
+        ? celsius
+        : (celsius * 9 / 5) + 32;
+
+    setState(() {
+      _result = converted;
+      _error = null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 12),
+
+          const Text(
+            'Temperature Converter',
+            style: TextStyle(
+              fontSize: 23,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          const Text(
+            'Convert temperatures between Celsius and Fahrenheit.',
+            style: TextStyle(color: Colors.black54),
+          ),
+
+          const SizedBox(height: 28),
+
+          TextField(
+            controller: _controller,
+            keyboardType: const TextInputType.numberWithOptions(
+              decimal: true,
+              signed: true,
+            ),
+            decoration: const InputDecoration(
+              labelText: 'Enter temperature',
+              hintText: 'e.g. 25',
+              prefixIcon: Icon(Icons.thermostat),
+              border: OutlineInputBorder(),
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
+          Row(
+            children: [
+              Expanded(
+                child: DropdownButtonFormField<String>(
+                  value: _fromUnit,
+                  decoration: const InputDecoration(
+                    labelText: 'From',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: ['Celsius', 'Fahrenheit']
+                      .map((unit) => DropdownMenuItem(
+                    value: unit,
+                    child: Text(unit),
+                  ))
+                      .toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() {
+                        _fromUnit = value;
+                        _result = null;
+                        _error = null;
+                      });
+                    }
+                  },
+                ),
+              ),
+
+              const SizedBox(width: 12),
+
+              Expanded(
+                child: DropdownButtonFormField<String>(
+                  value: _toUnit,
+                  decoration: const InputDecoration(
+                    labelText: 'To',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: ['Celsius', 'Fahrenheit']
+                      .map((unit) => DropdownMenuItem(
+                    value: unit,
+                    child: Text(unit),
+                  ))
+                      .toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() {
+                        _toUnit = value;
+                        _result = null;
+                        _error = null;
+                      });
+                    }
+                  },
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 24),
+
+          SizedBox(
+            width: double.infinity,
+            height: 52,
+            child: ElevatedButton.icon(
+              onPressed: _convertTemperature,
+              icon: const Icon(Icons.calculate),
+              label: const Text('Convert Temperature'),
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          if (_error != null)
+            Text(
+              _error!,
+              style: const TextStyle(color: Colors.red),
+            ),
+
+          if (_result != null)
+            Card(
+              color: Theme.of(context)
+                  .colorScheme
+                  .primaryContainer,
+              child: SizedBox(
+                width: double.infinity,
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    children: [
+                      const Text(
+                        'CONVERSION RESULT',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        '${_result!.toStringAsFixed(2)}'
+                            ' ${_toUnit == 'Celsius' ? '°C' : '°F'}',
+                        style: const TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
