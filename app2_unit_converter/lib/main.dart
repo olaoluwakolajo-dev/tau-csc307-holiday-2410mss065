@@ -61,7 +61,7 @@ class CalculatorHomePage extends StatelessWidget {
         ),
         body: const TabBarView(
           children: [
-            TemperatureConverter(),
+            UnitConverter(),
 
             FeaturePlaceholder(
               title: 'CGPA Calculator',
@@ -126,35 +126,95 @@ class FeaturePlaceholder extends StatelessWidget {
   }
 }
 
-class TemperatureConverter extends StatefulWidget {
-  const TemperatureConverter({super.key});
+
+class UnitConverter extends StatefulWidget {
+  const UnitConverter({super.key});
 
   @override
-  State<TemperatureConverter> createState() =>
-      _TemperatureConverterState();
+  State<UnitConverter> createState() => _UnitConverterState();
 }
 
-class _TemperatureConverterState
-    extends State<TemperatureConverter> {
-  final TextEditingController _controller =
-  TextEditingController();
+class _UnitConverterState extends State<UnitConverter> {
+  final TextEditingController _controller = TextEditingController();
 
-  String _fromUnit = 'Celsius';
-  String _toUnit = 'Fahrenheit';
+  String _category = 'Temperature';
+  String _fromUnit = '°C';
+  String _toUnit = '°F';
 
   double? _result;
   String? _error;
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+  final Color navy = const Color(0xFF14233B);
+  final Color teal = const Color(0xFF16B8A6);
+  final Color background = const Color(0xFFF4F6FA);
+
+  List<String> get _units {
+    switch (_category) {
+      case 'Temperature':
+        return ['°C', '°F'];
+      case 'Length':
+        return ['m', 'cm', 'ft'];
+      case 'Weight':
+        return ['kg', 'g', 'lb'];
+      default:
+        return [];
+    }
   }
 
-  void _convertTemperature() {
+  void _selectCategory(String category) {
+    setState(() {
+      _category = category;
+      _fromUnit = _units.first;
+      _toUnit = _units.last;
+      _result = null;
+      _error = null;
+    });
+  }
+
+  double _toBaseUnit(double value, String unit) {
+    switch (_category) {
+      case 'Temperature':
+        return unit == '°C' ? value : (value - 32) * 5 / 9;
+
+      case 'Length':
+        if (unit == 'm') return value;
+        if (unit == 'cm') return value / 100;
+        return value * 0.3048;
+
+      case 'Weight':
+        if (unit == 'kg') return value;
+        if (unit == 'g') return value / 1000;
+        return value * 0.45359237;
+
+      default:
+        return value;
+    }
+  }
+
+  double _fromBaseUnit(double value, String unit) {
+    switch (_category) {
+      case 'Temperature':
+        return unit == '°C' ? value : (value * 9 / 5) + 32;
+
+      case 'Length':
+        if (unit == 'm') return value;
+        if (unit == 'cm') return value * 100;
+        return value / 0.3048;
+
+      case 'Weight':
+        if (unit == 'kg') return value;
+        if (unit == 'g') return value * 1000;
+        return value / 0.45359237;
+
+      default:
+        return value;
+    }
+  }
+
+  void _convert() {
     final input = double.tryParse(_controller.text.trim());
 
-    if (input == null) {
+    if (input == null || !input.isFinite) {
       setState(() {
         _error = 'Please enter a valid number.';
         _result = null;
@@ -162,17 +222,17 @@ class _TemperatureConverterState
       return;
     }
 
-    // First convert the input to Celsius.
-    double celsius;
-
-    if (_fromUnit == 'Celsius') {
-      celsius = input;
-    } else {
-      celsius = (input - 32) * 5 / 9;
+    if (_category != 'Temperature' && input < 0) {
+      setState(() {
+        _error = 'This measurement cannot be negative.';
+        _result = null;
+      });
+      return;
     }
 
-    // Prevent temperatures below absolute zero.
-    if (celsius < -273.15) {
+    final baseValue = _toBaseUnit(input, _fromUnit);
+
+    if (_category == 'Temperature' && baseValue < -273.15) {
       setState(() {
         _error = 'Temperature cannot be below absolute zero.';
         _result = null;
@@ -180,15 +240,117 @@ class _TemperatureConverterState
       return;
     }
 
-    // Convert Celsius to the selected output unit.
-    final converted = _toUnit == 'Celsius'
-        ? celsius
-        : (celsius * 9 / 5) + 32;
-
     setState(() {
-      _result = converted;
+      _result = _fromBaseUnit(baseValue, _toUnit);
       _error = null;
     });
+  }
+
+  void _swapUnits() {
+    setState(() {
+      final oldFrom = _fromUnit;
+      _fromUnit = _toUnit;
+      _toUnit = oldFrom;
+      _result = null;
+      _error = null;
+    });
+  }
+
+  String _formatNumber(double value) {
+    return value.toStringAsFixed(2);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Widget _categoryCard(String title, IconData icon) {
+    final selected = _category == title;
+
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => _selectCategory(title),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: 15),
+          decoration: BoxDecoration(
+            color: selected ? navy : Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: selected ? navy : const Color(0xFFE5E9F0),
+            ),
+            boxShadow: selected
+                ? [
+              BoxShadow(
+                color: navy.withValues(alpha: 0.12),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ]
+                : [],
+          ),
+          child: Column(
+            children: [
+              Icon(
+                icon,
+                color: selected ? teal : const Color(0xFF64748B),
+                size: 25,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                title,
+                style: TextStyle(
+                  color: selected ? Colors.white : navy,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _unitDropdown(
+      String label,
+      String selectedUnit,
+      ValueChanged<String?> onChanged,
+      ) {
+    return Expanded(
+      child: DropdownButtonFormField<String>(
+        initialValue: selectedUnit,
+        isExpanded: true,
+        decoration: InputDecoration(
+          labelText: label,
+          filled: true,
+          fillColor: background,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 14,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(13),
+            borderSide: BorderSide.none,
+          ),
+        ),
+        items: _units.map((unit) {
+          return DropdownMenuItem(
+            value: unit,
+            child: Text(
+              unit,
+              style: TextStyle(
+                color: navy,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          );
+        }).toList(),
+        onChanged: onChanged,
+      ),
+    );
   }
 
   @override
@@ -198,151 +360,299 @@ class _TemperatureConverterState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 12),
+          const SizedBox(height: 5),
 
-          const Text(
-            'Temperature Converter',
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 7,
+            ),
+            decoration: BoxDecoration(
+              color: teal.withValues(alpha: 0.13),
+              borderRadius: BorderRadius.circular(30),
+            ),
+            child: Text(
+              'STUDENT TOOLS  /  CONVERTER',
+              style: TextStyle(
+                color: navy,
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1,
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 17),
+
+          Text(
+            'Convert with confidence.',
             style: TextStyle(
-              fontSize: 23,
-              fontWeight: FontWeight.bold,
+              fontSize: 25,
+              fontWeight: FontWeight.w800,
+              color: navy,
             ),
           ),
 
-          const SizedBox(height: 8),
+          const SizedBox(height: 7),
 
           const Text(
-            'Convert temperatures between Celsius and Fahrenheit.',
-            style: TextStyle(color: Colors.black54),
-          ),
-
-          const SizedBox(height: 28),
-
-          TextField(
-            controller: _controller,
-            keyboardType: const TextInputType.numberWithOptions(
-              decimal: true,
-              signed: true,
-            ),
-            decoration: const InputDecoration(
-              labelText: 'Enter temperature',
-              hintText: 'e.g. 25',
-              prefixIcon: Icon(Icons.thermostat),
-              border: OutlineInputBorder(),
+            'Simple, accurate conversions for everyday use.',
+            style: TextStyle(
+              fontSize: 13,
+              color: Color(0xFF64748B),
             ),
           ),
 
-          const SizedBox(height: 24),
+          const SizedBox(height: 25),
+
+          const Text(
+            'SELECT CATEGORY',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 11,
+              letterSpacing: 1,
+              color: Color(0xFF64748B),
+            ),
+          ),
+
+          const SizedBox(height: 12),
 
           Row(
             children: [
-              Expanded(
-                child: DropdownButtonFormField<String>(
-                  value: _fromUnit,
-                  decoration: const InputDecoration(
-                    labelText: 'From',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: ['Celsius', 'Fahrenheit']
-                      .map((unit) => DropdownMenuItem(
-                    value: unit,
-                    child: Text(unit),
-                  ))
-                      .toList(),
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() {
-                        _fromUnit = value;
-                        _result = null;
-                        _error = null;
-                      });
-                    }
-                  },
-                ),
-              ),
-
-              const SizedBox(width: 12),
-
-              Expanded(
-                child: DropdownButtonFormField<String>(
-                  value: _toUnit,
-                  decoration: const InputDecoration(
-                    labelText: 'To',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: ['Celsius', 'Fahrenheit']
-                      .map((unit) => DropdownMenuItem(
-                    value: unit,
-                    child: Text(unit),
-                  ))
-                      .toList(),
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() {
-                        _toUnit = value;
-                        _result = null;
-                        _error = null;
-                      });
-                    }
-                  },
-                ),
-              ),
+              _categoryCard('Temperature', Icons.thermostat),
+              const SizedBox(width: 9),
+              _categoryCard('Length', Icons.straighten),
+              const SizedBox(width: 9),
+              _categoryCard('Weight', Icons.scale),
             ],
           ),
 
-          const SizedBox(height: 24),
+          const SizedBox(height: 25),
 
-          SizedBox(
+          Container(
             width: double.infinity,
-            height: 52,
-            child: ElevatedButton.icon(
-              onPressed: _convertTemperature,
-              icon: const Icon(Icons.calculate),
-              label: const Text('Convert Temperature'),
+            padding: const EdgeInsets.all(19),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                color: const Color(0xFFE8ECF2),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: navy.withValues(alpha: 0.04),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'CONVERSION DETAILS',
+                  style: TextStyle(
+                    color: navy,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1,
+                    fontSize: 11,
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                TextField(
+                  controller: _controller,
+                  keyboardType:
+                  const TextInputType.numberWithOptions(
+                    decimal: true,
+                    signed: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Enter value',
+                    hintText: 'e.g. 25',
+                    prefixIcon: Icon(
+                      Icons.edit_rounded,
+                      color: teal,
+                    ),
+                    filled: true,
+                    fillColor: background,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(13),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                  onChanged: (_) {
+                    setState(() {
+                      _result = null;
+                      _error = null;
+                    });
+                  },
+                ),
+
+                const SizedBox(height: 20),
+
+                Row(
+                  children: [
+                    _unitDropdown(
+                      'From',
+                      _fromUnit,
+                          (value) {
+                        if (value != null) {
+                          setState(() {
+                            _fromUnit = value;
+                            _result = null;
+                            _error = null;
+                          });
+                        }
+                      },
+                    ),
+
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                      ),
+                      child: IconButton(
+                        onPressed: _swapUnits,
+                        icon: const Icon(Icons.swap_horiz),
+                        color: teal,
+                        tooltip: 'Swap units',
+                      ),
+                    ),
+
+                    _unitDropdown(
+                      'To',
+                      _toUnit,
+                          (value) {
+                        if (value != null) {
+                          setState(() {
+                            _toUnit = value;
+                            _result = null;
+                            _error = null;
+                          });
+                        }
+                      },
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 23),
+
+                SizedBox(
+                  width: double.infinity,
+                  height: 53,
+                  child: ElevatedButton.icon(
+                    onPressed: _convert,
+                    icon: const Icon(Icons.bolt),
+                    label: const Text(
+                      'Convert Now',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: teal,
+                      foregroundColor: navy,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ),
+
+                if (_error != null) ...[
+                  const SizedBox(height: 15),
+                  Text(
+                    _error!,
+                    style: const TextStyle(
+                      color: Colors.red,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
 
-          const SizedBox(height: 20),
+          if (_result != null) ...[
+            const SizedBox(height: 20),
 
-          if (_error != null)
-            Text(
-              _error!,
-              style: const TextStyle(color: Colors.red),
-            ),
-
-          if (_result != null)
-            Card(
-              color: Theme.of(context)
-                  .colorScheme
-                  .primaryContainer,
-              child: SizedBox(
-                width: double.infinity,
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    children: [
-                      const Text(
-                        'CONVERSION RESULT',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        '${_result!.toStringAsFixed(2)}'
-                            ' ${_toUnit == 'Celsius' ? '°C' : '°F'}',
-                        style: const TextStyle(
-                          fontSize: 30,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(23),
+              decoration: BoxDecoration(
+                color: const Color(0xFFDDF8F2),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(
+                  color: teal.withValues(alpha: 0.35),
                 ),
               ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'YOUR RESULT',
+                    style: TextStyle(
+                      color: Color(0xFF287C70),
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.3,
+                      fontSize: 11,
+                    ),
+                  ),
+
+                  const SizedBox(height: 15),
+
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      '${_formatNumber(_result!)} $_toUnit',
+                      style: TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w900,
+                        color: navy,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 9),
+
+                  Text(
+                    '${_controller.text} $_fromUnit  →  '
+                        '${_formatNumber(_result!)} $_toUnit',
+                    style: const TextStyle(
+                      color: Color(0xFF287C70),
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
             ),
+          ],
+
+          const SizedBox(height: 25),
+
+          Center(
+            child: Text(
+              'SMART CALCULATOR  •  STUDENT EDITION',
+              style: TextStyle(
+                color: navy.withValues(alpha: 0.45),
+                fontSize: 9,
+                letterSpacing: 1,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 15),
         ],
       ),
     );
   }
 }
+
+
 
