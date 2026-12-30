@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'screens/cgpa_calculator_tab.dart';
 void main() {
   runApp(const SmartCalculatorApp());
 }
@@ -62,14 +62,7 @@ class CalculatorHomePage extends StatelessWidget {
         body: const TabBarView(
           children: [
             UnitConverter(),
-
-            FeaturePlaceholder(
-              title: 'CGPA Calculator',
-              description:
-              'Add your courses, select grades and '
-                  'calculate your GPA.',
-              icon: Icons.school,
-            ),
+            CgpaCalculatorTab(),
           ],
         ),
       ),
