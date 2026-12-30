@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'screens/cgpa_calculator_tab.dart';
 void main() {
   runApp(const SmartCalculatorApp());
